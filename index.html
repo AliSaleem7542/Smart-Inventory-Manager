@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <title>Smart Inventory Manager</title>
+  <style>
+    .login-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(30, 58, 138, 0.95);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.login-box {
+  background: rgba(255,255,255,0.1);
+  padding: 2rem;
+  border-radius: 8px;
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 300px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  text-align: center;
+}
+
+.login-box input {
+  padding: 0.6rem;
+  font-size: 1rem;
+  border: none;
+  border-radius: 4px;
+  outline: none;
+}
+
+.login-box button {
+  background-color: white;
+  color: #1e3a8a;
+  border: none;
+  padding: 0.6rem;
+  font-weight: bold;
+  font-size: 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.login-box button:hover {
+  background-color: #e2e8f0;
+}
+
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      overflow-y: auto;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      color: #1e3a8a;              /* dark blue text */
+      background: url('body.png') no-repeat center/cover;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: scroll;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    /* Semi-transparent main overlay */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,0.6);
+      pointer-events: none;
+      z-index: 0;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    ul {
+      list-style: none;
+    }
+    button, input, select {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    /* Ensure all content is above overlay */
+    header, nav, main, footer, #landingOverlay {
+      position: relative;
+      z-index: 1;
+    }
+    .reports-content h3 {
+  margin-top: 1.5rem;
+  color: #8a421e;
+}
+.reports-content ul {
+  margin-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+.reports-content li {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+section.inventory.custom-store-bg {
+  position: relative;
+  width: 100vw;
+  padding: 50px 100px;
+  background-image: url('store.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+}
+/* ---------- Landing Overlay ---------- */
+    #landingOverlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(30,58,138,0.9);  /* dark blue */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;                 /* white text */
+      z-index: 1000;
+    }
+    #slideshow {
+      position: relative;
+      width: 80%;
+      max-width: 600px;
+      height: 300px;
+      margin-bottom: 2rem;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    #slideshow img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+    #slideshow img.active {
+      opacity: 1;
+    }
+    #landingOverlay h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    #landingOverlay p {
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      max-width: 600px;
+      line-height: 1.4;
+    }
+    #enterButton {
+      background-color: #ffffff;
+      color: #1e3a8a;
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 4px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    #enterButton:hover {
+      background-color: #e2e8f0;
+    }
+    /* ---------- Header ---------- */
+    header {
+      background-color: rgba(30,58,138,0.8); /* dark blue, 80% */
+      color: #ffffff;                        /* white */
+      text-align: center;
+      padding: 1rem 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      backdrop-filter: blur(4px);
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: normal;
+    }
+    /* ---------- Navigation ---------- */
+    nav {
+      background-color: rgba(37,99,235,0.8); /* medium blue, 80% */
+      backdrop-filter: blur(4px);
+    }
+    nav ul {
+      display: flex;
+      justify-content: center;
+    }
+    nav li {
+      margin: 0 1rem;
+    }
+    nav a {
+      display: block;
+      padding: 0.75rem 1rem;
+      color: #ffffff;            /* white */
+      font-weight: bold;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+    nav a:hover {
+      background-color: rgba(30,58,138,0.9); /* darker blue */
+    }
+    /* ---------- Main Content ---------- */
+    main#mainContent {
+      flex: 1;
+      padding: 2rem;
+      text-align: center;
+      display: none; /* hidden until “Enter” clicked */
+      overflow-y: auto;
+    }
+    main section {
+      position: relative;
+      margin: auto;
+      max-width: 1000px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      backdrop-filter: blur(4px);
+    }
+    main section::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.25; /* lighten for readability */
+    }
+    /* ---------- Section Backgrounds ---------- */
+    section.dashboard::before {
+      padding: 80px 100px;
+      background-size: cover;
+    }
+    section.inventory::before {
+      background-image: url('store.jpg');
+    }
+    section.reports::before {
+      background-image: url('reports.jpg');
+      padding: 100px 50;
+      opacity: 0.5;
+    }
+    /* Content inside each section gets its own semi-opaque overlay */
+    section.dashboard > .section-content,
+    section.inventory > .section-content,
+    section.addItemSection > .section-content,
+    section.reports > .section-content {
+      position: relative;
+      background-color: rgba(255,255,255,0.85);
+      padding: 2rem;
+      border-radius: 8px;
+      z-index: 1;
+      margin: 2rem 0;
+      color: #1e3a8a; /* dark blue text */
+    }
+    /* ---------- Welcome Box on Dashboard ---------- */
+    .welcome-box {
+      background: none;
+      padding: 0;
+      box-shadow: none;
+      text-align: center;
+    }
+    .welcome-box h2 {
+      font-size: 2rem;
+      color: #2563eb; /* medium blue */
+      margin-bottom: 1rem;
+    }
+    .welcome-box p {
+      font-size: 1.1rem;
+      line-height: 1.5;
+    }
+
+    /* ---------- Table Styles ---------- */
+    .inventory-table {
+      overflow-x: auto;
+    }
+    .inventory-table table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: rgba(255,255,255,0.9); /* white, 90% */
+      backdrop-filter: blur(4px);
+    }
+    .inventory-table th,
+    .inventory-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border: 1px solid #e5e7eb; /* light gray */
+      font-size: 0.95rem;
+      color: #1e3a8a;            /* dark blue */
+    }
+    .inventory-table thead {
+      background-color: rgba(37,99,235,0.9); /* medium blue, 90% */
+      color: #ffffff;                        /* white */
+    }
+    .inventory-table tbody tr:nth-child(even) {
+      background-color: rgba(235,244,255,0.6); /* very light blue, 60% */
+    }
+    .inventory-table tbody tr:hover {
+      background-color: rgba(219,234,254,0.6); /* light blue, 60% */
+    }
+    .inventory-table button {
+      padding: 0.4rem 0.8rem;
+      margin-right: 0.3rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-edit {
+      background-color: rgba(37,99,235,0.9); /* medium blue */
+      color: #ffffff;                        /* white */
+    }
+    .btn-edit:hover {
+      background-color: rgba(30,58,138,0.9); /* darker blue */
+    }
+    .btn-delete {
+      background-color: #dc2626; /* red */
+      color: #ffffff;            /* white */
+    }
+    .btn-delete:hover {
+      background-color: #991b1b; /* darker red */
+    }
+  /* ---------- Add Item Form (SMALLER) ---------- */
+.addItemSection {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  background: url('add.jpg') no-repeat center center/cover;
+  padding: 2rem;
+  overflow-y: auto;
+}
+.add-item-form {
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 1rem;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.add-item-form h2 {
+      margin-bottom: 1rem;
+      color: #2563eb;            /* medium blue */
+      font-size: 1rem;
+    }
+    .form-group {
+      margin-bottom: 0.6rem;
+      text-align: left;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-weight: bold;
+      color: #1e3a8a;            /* dark blue */
+      font-size: 0.95rem;        /* slightly smaller label */
+    }
+ .form-group input {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #2563eb;     /* medium blue */
+      box-shadow: 0 0 5px rgba(37, 99, 235, 0.5);
+    }
+    .add-item-form button[type="submit"] {
+      background-color: rgba(37,99,235,0.9); /* medium blue */
+      color: #ffffff;                        /* white */
+      padding: 0.5rem 1rem;                  /* reduced padding */
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.95rem;        /* slightly smaller font */
+      margin-top: 0.8rem;
+      
+    }
+    .add-item-form button[type="submit"]:hover {
+      background-color: rgba(30,58,138,0.9); /* darker blue */
+    }
+    /* ---------- Reports Section ---------- */
+    .reports-content {
+      background-color: rgba(255,255,255,0.9); /* white, 90% */
+      padding: 2rem;
+      border-radius: 8px;
+      color: #1e3a8a;              /* dark blue */
+      backdrop-filter: blur(4px);
+    }
+    .reports-content h2 {
+      color: #2563eb;             /* medium blue */
+      margin-bottom: 1rem;
+    }
+    /* ---------- Section Visibility ---------- */
+    section.dashboard,
+    section.inventory,
+    section.addItemSection,
+    section.reports {
+      display: none;
+      margin-bottom: 2rem;
+    }
+    section.active {
+      display: block;
+    }
+    .dashboard-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.dashboard-cards .card {
+  background-color: rgba(235, 166, 37, 0.9); /* blue */
+  color: white;
+  padding: 1.2rem 1.5rem;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  text-align: center;
+}
+
+    /* ---------- Footer ---------- */
+    footer {
+      background-color: rgba(30,58,138,0.8); /* dark blue, 80% */
+      color: #ffffff;                        /* white */
+      text-align: center;
+      padding: 1rem;
+      margin-top: auto;
+      font-size: 0.9rem;
+      backdrop-filter: blur(4px);
+    }
+
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <h2>Login</h2>
+    <input type="text" id="loginUsername" placeholder="Username" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <button onclick="checkLogin()">Login</button>
+    <p id="loginError" style="color:red; margin-top:10px;"></p>
+  </div>
+</div>
+
+  <!-- Landing Screen Overlay -->
+  <div id="landingOverlay">
+    <div id="slideshow">
+      <!-- Replace these URLs with your own images if desired -->
+      <img src="dell.jpg" class="active" alt="Laptops">
+      <img src="royal.jpg" alt="Ceiling Fans">
+      <img src="dawlence.jpg" alt="Oven">
+    </div>
+    <h1>Smart Inventory Manager</h1>
+    <p>Manage your items, track stock, and view reports—efficiently and effortlessly.</p>
+    <button id="enterButton">Enter</button>
+  </div>
+  <!-- Main App Content (initially hidden) -->
+<nav class="navbar navbar-expand-lg bg-primary bg-opacity-75 navbar-dark shadow-sm">
+  <div class="container-fluid px-3">
+    <a class="navbar-brand fw-bold" href="#">Smart Inventory Manager</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse justify-content-center" id="navbarContent">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link fw-bold text-white" href="#" onclick="showSection('dashboard')">Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-bold text-white" href="#" onclick="showSection('inventory')">Inventory</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-bold text-white" href="#" onclick="showSection('addItemSection')">Add Item</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link fw-bold text-white" href="#" onclick="showSection('reports')">Reports</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+  <main id="mainContent">
+    <!-- Dashboard Section -->
+    <section class="dashboard active">
+      <div class="section-content welcome-box">
+        <h2>Dashboard</h2>
+        <p>Welcome to the dashboard. Use the menu above to navigate your Smart Inventory Manager.</p>
+        <div class="dashboard-cards">
+    <div class="card" id="cardTotalItems">Total Items: 0</div>
+    <div class="card" id="cardTotalQuantity">Total Quantity: 0</div>
+    <div class="card" id="cardTotalValue">Inventory Value: PKR-0</div>
+    <div class="card" id="cardLowStock">Low Stock: 0 items</div>
+  </div>
+      </div>
+    </section>
+
+  <!-- Inventory Section -->
+<section class="inventory custom-store-bg" id="inventorySection">
+  <div class="section-content container">
+    <h2 class="mb-4">Inventory</h2>
+
+    <!-- Responsive wrapper -->
+    <div class="table-responsive shadow-sm rounded">
+      <table class="table table-bordered table-hover align-middle text-center">
+        <thead class="table-primary">
+          <tr>
+            <th>Item ID</th>
+            <th>Item Name</th>
+            <th>Category</th>
+            <th>Company</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>Mobile</td>
+            <td>Electronics</td>
+            <td>Xiaomi</td>
+            <td>100</td>
+            <td>PKR-2,500,000</td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1" onclick="editItem(this)">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteRow(this)">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>Air Conditioner</td>
+            <td>Electronics</td>
+            <td>Dawlance</td>
+            <td>30</td>
+            <td>PKR-3,600,000</td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1" onclick="editItem(this)">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteRow(this)">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>Ceiling Fan</td>
+            <td>Electronics</td>
+            <td>Royal Fans</td>
+            <td>20</td>
+            <td>PKR-240,000</td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1" onclick="editItem(this)">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteRow(this)">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>Laptop</td>
+            <td>Electronics</td>
+            <td>DELL</td>
+            <td>20</td>
+            <td>PKR-340,000</td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1" onclick="editItem(this)">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteRow(this)">Delete</button>
+            </td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>Oven</td>
+            <td>Electronics</td>
+            <td>Dawlance</td>
+            <td>30</td>
+            <td>PKR-750,000</td>
+            <td>
+              <button class="btn btn-sm btn-warning me-1" onclick="editItem(this)">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteRow(this)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+    <!-- Add Item Section -->
+    <section class="addItemSection" id="addItemSection">
+      <div class="section-content add-item-form">
+        <h2>Add New Item</h2>
+        <form>
+          <div class="form-group">
+            <label for="itemName">Item Name</label>
+            <input type="text" id="itemName" name="itemName" />
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category" />
+          </div>
+          <div class="form-group">
+            <label for="company">Company</label>
+            <input type="text" id="company" name="company" />
+          </div>
+          <div class="form-group">
+            <label for="quantity">Quantity</label>
+            <input type="number" id="quantity" name="quantity" />
+          </div>
+          <div class="form-group">
+            <label for="price">Price</label>
+            <input type="number" id="price" name="price" step="0.01" />
+          </div>
+          <button 
+            type="submit" 
+            onclick="alert('Item Added Successfully!')">
+            Add item
+          </button>
+        </form>
+      </div>
+    </section>
+    <!-- Reports Section -->
+    <section class="reports" id="reportsSection">
+      <div class="section-content reports-content">
+        <div class="summary-report">
+  <h3>Inventory Summary</h3>
+  <ul id="summaryStats"></ul>
+</div>
+<div class="low-stock">
+  <h3>Low Stock Alerts (Less than 10)</h3>
+  <ul id="lowStockList"></ul>
+</div>
+<div class="category-summary">
+  <h3>Category-wise Summary</h3>
+  <ul id="categoryStats"></ul>
+</div>
+<button onclick="downloadReport()" style="margin-top: 1rem; padding: 0.5rem 1rem;">
+  Download Report as PDF
+</button>
+      </div>
+    </section>
+  </main>
+  <!-- Hidden placeholder for JS-loaded table data -->
+  <section style="display:none;">
+    <table>
+      <tbody></tbody>
+    </table>
+  </section>
+  <footer>
+    &copy; 2025 Smart Inventory Manager
+  </footer>
+  <script>
+    /* ---------- Slideshow Logic ---------- */
+    const slides = document.querySelectorAll('#slideshow img');
+    let currentSlide = 0;
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }, 3000);
+    /* ---------- Show/Hide Sections ---------- */
+    let editRow = null;
+    function showSection(sectionId) {
+      // Hide landing overlay if not 'landing'
+      if (sectionId !== 'landing') {
+        document.getElementById('landingOverlay').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+      }
+      if (sectionId === 'reports') {
+  generateReports();
+}
+if (sectionId === 'dashboard') {
+  updateDashboard(); 
+}
+      const allSections = {
+        dashboard: document.querySelector('section.dashboard'),
+        inventory: document.querySelector('section.inventory'),
+        addItemSection: document.querySelector('section.addItemSection'),
+        reports: document.querySelector('section.reports')
+      };
+
+      // Hide all sections
+      Object.values(allSections).forEach(sec => sec.classList.remove('active'));
+      // Show requested section
+      allSections[sectionId].classList.add('active');
+    }
+    /* ---------- LocalStorage & CRUD Logic ---------- */
+    function saveLocalStorage() {
+      const rows = document.querySelectorAll("tbody tr");
+      const data = [];
+      rows.forEach((row, index) => {
+        const cells = row.querySelectorAll("td");
+        data.push({
+          id: index + 1,
+          name: cells[1].textContent,
+          category: cells[2].textContent,
+          company: cells[3].textContent,
+          quantity: cells[4].textContent,
+          price: cells[5].textContent
+        });
+      });
+      localStorage.setItem("datainventory", JSON.stringify(data));
+    }
+    function loadStorage() {
+      const data = JSON.parse(localStorage.getItem("datainventory")) || [];
+      const tbody = document.querySelector("tbody");
+      tbody.innerHTML = "";
+      data.forEach(item => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.name}</td>
+          <td>${item.category}</td>
+          <td>${item.company}</td>
+          <td>${item.quantity}</td>
+          <td>${item.price}</td>
+          <td>
+            <button class="btn-edit" onclick="editItem(this)">Edit</button>
+            <button class="btn-delete" onclick="deleteRow(this)">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+    document.querySelector("form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = document.getElementById("itemName").value.trim();
+      const category = document.getElementById("category").value.trim();
+      const company = document.getElementById("company").value.trim();
+      const quantity = document.getElementById("quantity").value.trim();
+      const price = document.getElementById("price").value.trim();
+
+      if (!name || !category || !company || !quantity || !price) {
+        alert("All fields should be filled.");
+        return;
+      }
+      if (editRow) {
+        editRow.cells[1].textContent = name;
+        editRow.cells[2].textContent = category;
+        editRow.cells[3].textContent = company;
+        editRow.cells[4].textContent = quantity;
+        editRow.cells[5].textContent = `PKR-${price}`;
+        alert('Operation successful');
+        editRow = null;
+        this.querySelector("button[type='submit']").textContent = "Add item";
+        updateSerialNumbers();
+        saveLocalStorage();
+      } else {
+        const newrow = document.createElement("tr");
+        newrow.innerHTML = `
+          <td></td>
+          <td>${name}</td>
+          <td>${category}</td>
+          <td>${company}</td>
+          <td>${quantity}</td>
+          <td>PKR-${price}</td>
+          <td>
+            <button class="btn-edit" onclick="editItem(this)">Edit</button>
+            <button class="btn-delete" onclick="deleteRow(this)">Delete</button>
+          </td>
+        `;
+        document.querySelector("tbody").appendChild(newrow);
+        updateSerialNumbers();
+        saveLocalStorage();
+        this.reset();
+        alert('Operation Successful!');
+      }
+    });
+      function editItem(button) {
+      editRow = button.closest("tr");
+      document.getElementById("itemName").value = editRow.cells[1].textContent;
+      document.getElementById("category").value = editRow.cells[2].textContent;
+      document.getElementById("company").value = editRow.cells[3].textContent;
+      document.getElementById("quantity").value = editRow.cells[4].textContent;
+      const priceText = editRow.cells[5].textContent.replace("PKR-", "");
+      document.getElementById("price").value = priceText;
+      document.querySelector("form button[type='submit']").textContent = "Update item";
+      showSection('addItemSection');
+    }
+      function deleteRow(button) {
+      if (confirm("Are you sure you want to delete this item?")) {
+        button.closest("tr").remove();
+        saveLocalStorage();
+        updateSerialNumbers();
+      }
+    }
+    function updateSerialNumbers() {
+      const rows = document.querySelectorAll("tbody tr");
+      rows.forEach((row, index) => {
+        row.cells[0].textContent = index + 1;
+      });
+    }
+    function generateReports() {
+  const data = JSON.parse(localStorage.getItem("datainventory")) || [];
+
+  // Inventory Summary
+  const totalItems = data.length;
+  const totalQuantity = data.reduce((sum, item) => sum + parseInt(item.quantity), 0);
+  const totalValue = data.reduce((sum, item) => {
+    const price = parseInt(item.price.replace(/[^0-9]/g, '')); // remove PKR- and commas
+    return sum + (price * parseInt(item.quantity));
+  }, 0);
+
+  const summaryStats = document.getElementById("summaryStats");
+  summaryStats.innerHTML = `
+    <li>Total Unique Items: <strong>${totalItems}</strong></li>
+    <li>Total Stock Quantity: <strong>${totalQuantity}</strong></li>
+    <li>Total Inventory Value: <strong>PKR-${totalValue.toLocaleString()}</strong></li>
+  `;
+
+  // Low Stock Items
+  const lowStock = data.filter(item => parseInt(item.quantity) < 10);
+  const lowStockList = document.getElementById("lowStockList");
+  if (lowStock.length === 0) {
+    lowStockList.innerHTML = "<li>No low-stock items 🎉</li>";
+  } else {
+    lowStockList.innerHTML = lowStock.map(item => 
+      `<li>${item.name} (${item.company}) - Only <strong>${item.quantity}</strong> left</li>`
+    ).join("");
+  }
+
+  // Category Summary
+  const categoryCount = {};
+  data.forEach(item => {
+    const cat = item.category;
+    categoryCount[cat] = (categoryCount[cat] || 0) + 1;
+  });
+  const categoryStats = document.getElementById("categoryStats");
+  categoryStats.innerHTML = Object.entries(categoryCount)
+    .map(([cat, count]) => `<li>${cat}: <strong>${count}</strong> item(s)</li>`)
+    .join("");
+}
+function updateDashboard() {
+  const data = JSON.parse(localStorage.getItem("datainventory")) || [];
+
+  const totalItems = data.length;
+  const totalQuantity = data.reduce((sum, item) => sum + parseInt(item.quantity), 0);
+  const totalValue = data.reduce((sum, item) => {
+    const price = parseInt(item.price.replace(/[^0-9]/g, ""));
+    return sum + (price * parseInt(item.quantity));
+  }, 0);
+  const lowStockCount = data.filter(item => parseInt(item.quantity) < 10).length;
+
+  document.getElementById("cardTotalItems").textContent = `Total Items: ${totalItems}`;
+  document.getElementById("cardTotalQuantity").textContent = `Total Quantity: ${totalQuantity}`;
+  document.getElementById("cardTotalValue").textContent = `Inventory Value: PKR-${totalValue.toLocaleString()}`;
+  document.getElementById("cardLowStock").textContent = `Low Stock: ${lowStockCount} item(s)`;
+}
+
+function downloadReport() {
+  const reportSection = document.querySelector('.reports-content');
+  const opt = {
+    margin:       0.5,
+    filename:     'Inventory_Report.pdf',
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2 },
+    jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(reportSection).save();
+}
+function checkLogin() {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
+  const errorMsg = document.getElementById("loginError");
+
+  // Simple hardcoded credentials
+  if (username === "admin" && password === "1234") {
+    // Hide login screen and show landing
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("landingOverlay").style.display = "flex";
+  } else {
+    errorMsg.textContent = "Invalid username or password.";
+  }
+}
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadStorage();
+      updateSerialNumbers();
+    });
+    window.onload = () => {
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('landingOverlay').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+};
+    // “Enter” button reveals main content
+    document.getElementById('enterButton').addEventListener('click', () => {
+      showSection('dashboard');
+    });
+    
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  </body>
+</html>
